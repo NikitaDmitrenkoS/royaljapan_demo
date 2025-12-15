@@ -583,3 +583,31 @@ def random_with_N_digits(n):
     range_start = 10**(n-1)
     range_end = (10**n)-1
     return str(randint(range_start, range_end))
+
+
+
+def get_app_version() -> str:
+    """
+    Read app version from ../frontend/package.json
+    """
+    project_root = os.path.dirname(settings.BASE_DIR)
+    package_json = os.path.join(project_root, "frontend", "package.json")
+
+    try:
+        with open(package_json, "r", encoding="utf-8") as f:
+            return json.load(f).get("version", "unknown")
+    except Exception:
+        return "unknown"
+
+
+class HealthzView(APIView):
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        return Response(
+            {
+                "status": "ok",
+                "version": get_app_version(),
+            },
+            status=status.HTTP_200_OK,
+        )
