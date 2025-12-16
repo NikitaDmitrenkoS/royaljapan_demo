@@ -24,22 +24,33 @@ function TopPage() {
     id
   ])
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
   useEffect(()=>{
     getUserData(id)
   },[])
 
   const getUserData = (id)=>{
+    setLoading(true);
+    setError(null);
     let config = {
       method: 'get',
       url: `${baseurl}/api/user-products/${id}`,
     };
     axios(config)
         .then(async (response) => {
-
-          setProducts(response.data.products)
+          setProducts(response.data.products || []);
+          setLoading(false);
         })
         .catch((err)=>{
-
+          setError(
+            err.response?.data?.message || 
+            err.message || 
+            "データの取得に失敗しました。APIの接続を確認してください。"
+          );
+          setLoading(false);
+          setProducts([]);
         })
   }
 
@@ -96,7 +107,76 @@ function TopPage() {
               全ての商品
             </div>
             <div className="contain">
-              {products.map((item, index)=>(
+              {loading && (
+                <div style={{ 
+                  width: "100%", 
+                  display: "flex", 
+                  justifyContent: "center", 
+                  alignItems: "center", 
+                  padding: "60px 20px",
+                  flexDirection: "column"
+                }}>
+                  <div style={{
+                    width: "50px",
+                    height: "50px",
+                    border: "4px solid #f3f3f3",
+                    borderTop: "4px solid #7c0026",
+                    borderRadius: "50%",
+                    animation: "spin 1s linear infinite",
+                    marginBottom: "20px"
+                  }}></div>
+                  <p style={{
+                    fontFamily: "hiraginoSansGBW3",
+                    fontSize: "16px",
+                    color: "#000"
+                  }}>読み込み中...</p>
+                </div>
+              )}
+              {error && (
+                <div style={{
+                  width: "100%",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: "60px 20px",
+                  flexDirection: "column",
+                  backgroundColor: "#fff3cd",
+                  borderRadius: "8px",
+                  margin: "20px 0",
+                  border: "1px solid #ffc107"
+                }}>
+                  <p style={{
+                    fontFamily: "hiraginoSansGBW6",
+                    fontSize: "18px",
+                    color: "#856404",
+                    marginBottom: "10px"
+                  }}>⚠️ エラーが発生しました</p>
+                  <p style={{
+                    fontFamily: "hiraginoSansGBW3",
+                    fontSize: "14px",
+                    color: "#856404",
+                    textAlign: "center"
+                  }}>{error}</p>
+                </div>
+              )}
+              {!loading && !error && products.length === 0 && (
+                <div style={{
+                  width: "100%",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: "60px 20px",
+                  flexDirection: "column"
+                }}>
+                  <p style={{
+                    fontFamily: "hiraginoSansGBW3",
+                    fontSize: "18px",
+                    color: "#6c757d",
+                    textAlign: "center"
+                  }}>商品がありません</p>
+                </div>
+              )}
+              {!loading && !error && products.map((item, index)=>(
                   <div className="list-item" key={index}>
                     <div className="list-item-thumb">
                       <img src={item.image} alt=""/>
